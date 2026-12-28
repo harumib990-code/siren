@@ -1,0 +1,175 @@
+const core=files.length
+paths.forEach(([p,title,...args])=>files.push([title,0,...args]))
+const $=id=>document.getElementById(id),btn=(label,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+label+'</button>',esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;')
+let rows=[],starts=[],points=[],branches=[],s={p:0,d:{}},timer,auto=false,last=-1
+function write(i,j,t,img){
+ let m=t.match(/^([A-Z ]+): (.*)/)
+ rows.push({i,j,w:m?m[1]:'',t:m?m[2]:t,img})
+}
+acts.forEach(([name,a],i)=>{
+ starts.push(rows.length)
+ let cuts=i===0?[9,a.findIndex((r,k)=>k>50&&r[1].includes('PLAYGROUND'))]:[.28,.74].map(f=>a.findIndex((r,k)=>k>a.length*f&&r[0]=='◆'&&!r[1].startsWith('SONG')))
+ cuts=cuts.map((v,k)=>v<0?Math.floor(a.length*(k?.82:.34)):v)
+ if(i===1)cuts[0]=a.findIndex(r=>r[1].includes('HAWTHORNE HALL'))+3
+ if(cuts[1]<=cuts[0])cuts[1]=a.length-2
+ a.forEach(([w,t,img],k)=>{
+ if(cuts.includes(k)){
+ let j=i*2+cuts.indexOf(k),f=files[j]
+ branches[j]=rows.length
+ rows.push({i,j,w:'SWITCHBOARD  /  '+String(j+1).padStart(2,'0'),t:f[0],img:+f[1]})
+ f.slice(2,-4).forEach(x=>write(i,j,x,+f[1]))
+ points[j]=rows.length
+ rows.push({i,j,w:'◆  YOUR CHOICE',t:f.at(-5),img:+f[1],choice:true})
+ rows.splice(rows.length-2,1);points[j]--
+ rows.push({i,j,w:'',result:true,img:+f[1]})
+ }
+ if(i===0&&k===263)t=t.replace(' BLACKWOOD UNIVERSITY ONE CUPCAKE','')
+ if(i===2&&k===0)t+=' HOMECOMING / 7:56 A.M.'
+ if(i===2&&k===1)t=t.replace("HOMECOMING / 7:56 A.M. ","")
+ if(i===9&&k===0)t+=' 2:16 A.M.'
+ if(i===9&&k===1)t=t.replace('2:16 A.M. ','')
+ rows.push({i,w,t,img,key:i+'.'+k,frame:inserts[i+'.'+k]||scene(i,k)})
+ let q=paths.findIndex(x=>x[0]===i+' '+k)
+ if(q>=0){
+ let j=q+core
+ branches[j]=points[j]=rows.length
+ rows.push({i,j,w:'◆  DECISION',t:files[j][0],img,choice:true,frame:inserts[i+'.'+k]||scene(i,k)})
+ rows.push({i,j,w:'',result:true,img,frame:inserts[i+'.'+k]||scene(i,k)})
+ }
+ })
+})
+function ending(){
+ let d=s.d,bee=d[13]===0||d[8]===0,kit=d[16]===0||d[19]===0&&d[2]===0,open=d[21]===0
+ return [
+ ['BEE  /  THE STAGE',bee?(d[13]===1?'Three seconds before the concrete sets, a pink thread tightens around Bee’s waist. The net she made with Madison hauls her out, shoeless, furious and alive.':'Bee lives. She testifies before the safety board with a sock puppet in each hand because the university’s lawyers told her she couldn’t name names.'):'They find Bee’s headset embedded in the concrete. Every time someone stands on the yellow footprints, her voice comes up through the soles of their shoes. Move. Please. Move.',8],
+ ['GLEN  /  PARKING',d[14]===0?'At his wedding Glen cites his husband for reckless affection. A horse in the back row cries into its hat.':'Glen’s fiancé keeps a little jar of quarters on the mantelpiece. Once a year he spends one at the meter. Fifteen minutes is just enough for their first dance.',3],
+ ['CHRISTOPHER  /  LINE SIX',kit?'Kit steps out into daylight. Thirty-nine Christmas stockings spill out behind him. Nell is halfway up the stairs before she realizes he’s older than the boy she’s been picturing. He still ducks his head exactly the same way when she kisses him.':'The lift doors open on the other third floor. Kit has put a second chair beside his own. On the wall a yellow phone rings every night at eight. For the first time in his life he gets to be the one who says hang on, Mum, I’ve got another call.',6],
+ [open?(kit?'ENDING I  /  OFFICE HOURS':'ENDING II  /  THE NIGHT SHIFT'):(kit?'ENDING III  /  HOME FOR CHRISTMAS':'ENDING IV  /  PLEASE HOLD'),open?(kit?'Kit and Nell turn the switchboard into a walk-in service. There’s a kitchen, a quiet room and a sign that says YOU CAN JUST SIT HERE. The first person through the door is a little girl with a box of ruined cakes.':'Next September every new student gets a headset. On their first shift they hear Kit explain how to sit with somebody in the dark. By Christmas the university has to start paying him. He spends it all on postage.'):(kit?'Nell locks the office for Christmas. At home her son is sitting on the counter eating biscuits. She lets the telephone ring seven times before taking it off the hook. There is no emergency in the world that can have this particular afternoon.':'Nell moves into the exchange. In the evenings mother and son watch the same television show thirty-nine years apart. She laughs a little early so he knows which bits he’s going to like.'),open?3:6],
+ ['MADISON  /  SEVEN SECONDS',d[0]===0?'A letter arrives addressed to Adison. Inside, in a child’s handwriting, are the words I SAVED YOU HALF. There’s a crescent of icing where a stamp ought to be.':'A message arrives for Anybody. Seven seconds long. Two girls laughing so hard under a slide that neither can get the words out. When it ends, the little red light stays on.',1]]
+}
+const echoes=[
+[0,2,'The word tomorrow comes back through the plastic. This time it sounds like a voice she knows.','The laugh on the machine has changed. There are two girls laughing now.'],
+[2,6,'Sophie bows to the little frog. “Mr. Mayor.” Madison hasn’t heard anybody call him that in years.','“Spud,” Madison says without thinking. Sophie draws a little suitcase beside the frog.'],
+[12,18,'Sophie puts the isolated hum on the monitor. The whole crowd has found its pitch.','The cough comes back. Then a third. Sophie opens the channel wide.'],
+[15,32,'Two pulls out the photograph of the folded finger. “This is how they say it when they can’t say it.”','Yuki recognizes the watch at once. There is still a little piece of tape stuck to its back.'],
+[23,24,'Reiko’s name shines through the first crease like a watermark.','The woman with three chairs is still waiting on the other side. Now there’s a fourth.'],
+[36,41,'Inside the bag, beside the croissant, Simon finds a single folded square of paper. He hands it to Maya.','The joke about the gown comes back to him. “She always got there before I did,” he tells Maya.']]
+for(let [a,b,x,y] of echoes)rows[points[b+core]].echo=[a+core,x,y]
+for(let e=0;e<5;e++)rows.push({i:10,e})
+function read(n){try{return JSON.parse(localStorage.getItem('bw3'+n))}catch{return null}}
+function save(n){try{localStorage.setItem('bw3'+n,JSON.stringify(s))}catch{$('who').textContent='Storage unavailable'}}
+const postscripts=[
+ [4,'THE CALENDAR','The tiny drawing on the calendar has survived six moves. It goes into the file under proof of attendance.','On April first the little hole in the page opens like an eye. The calendar sees her this time.', 'one01:3'],
+ [5,'LOST PROPERTY','The custodian finds the description. Cheap is crossed out so many times the paper has gone soft. He wraps the bead in it anyway.','There are two copies of the ticket. Kelly takes one. In a coat across town, the other starts to hum.', 'g13:9'],
+ [8,'ACCESS','Maya has the route paved again. That particular donor gets a spot right under the bus stop.','Rust gets a new map. On it a student has drawn a door where there was a wall. Next morning the door is there.', 'two01:1'],
+ [21,'THE HOUSE','The first time Madison sits through somebody else’s silence she counts how many breaths she can hear. She gets to eleven.','In a dark screen her reflection continues smiling for one beat too long. This time she lets it wait.', 'one02:4'],
+ [26,'THE UMBRELLA','The first megaphone battery turns up in a drawer labeled minor acts of god. The second is still at large.','The university charges admission to the crater. War collects a royalty in loose change.', 'g7:2'],
+ [35,'AT THE THRESHOLD','Sophie makes it all the way home before she notices that nobody has asked her to smile.','On a difficult afternoon Madison opens her hands again. The pressure of the other girl’s fingers has finally faded.', 'g8:15'],
+ [40,'THE TICKET','Ben does talk through the trailers. Sophie talks through the credits. Both claim the other one started it.','The stranger keeps the stub. Years later she will remember the woman who handed her an evening she had not expected.', 'g13:15'],
+ [43,'THE NEXT MESSAGE','Kelly finds a pool with a pay phone outside. She checks the depth of the water before dialing.','The custodian keeps sitting there. When the little girl finally gets to the end of the sentence he answers. Hello.', 'g12:13']
+]
+rows.splice(rows.length-2,0,...postscripts.map(post=>({i:10,post,frame:post[4]})))
+function get(p){let r=rows[p];if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
+if(r.echo&&s.d[r.echo[0]]!=null)return {...r,t:r.echo[1+s.d[r.echo[0]]]+' '+r.t};if(r.result)return {...r,t:files[r.j].at(s.d[r.j]?-1:-3)}
+return r}
+function bg(n){
+ if(n===last)return;last=n
+ let [name,idx]=n.split(':'),z=name.startsWith('g')?4:3,k=+idx
+ let a=$('art'),w=Math.max(a.clientWidth,a.clientHeight*16/9)*1.046,h=w*9/16
+ a.innerHTML='<img alt="" src="art/'+name+'.webp" style="width:'+w*z+'px;height:'+h*z+'px;left:'+((a.clientWidth-w)/2-w*(k%z))+'px;top:'+((a.clientHeight-h)/2-h*Math.floor(k/z))+'px">'
+ $('rain').hidden=!['pr02','pr03','pr04','g6','g7','g8','one02','one03'].includes(name)
+}
+function frame(r){return r.frame||side[r.j]||fallback[r.img]}
+window.onresize=()=>{last=-1;if(!$('game').hidden)bg(frame(get(s.p)))}
+function stop(){clearTimeout(timer);auto=false;$('autoBtn').textContent='Auto'}
+function show(){
+ $('modal').close();$('home').hidden=true;$('game').hidden=false
+ let r=get(s.p);bg(frame(r));sound(r)
+ $('chapter').textContent=acts[r.i][0].split(' /')[0]+(r.j!=null&&r.j<core?'  •  SWITCHBOARD':'')
+ $('who').textContent=r.w==='◆'?'◆  '+acts[r.i][0].split('/ ')[1]:r.w||'✦'
+ $('line').textContent=r.t;$('line').scrollTop=0
+ $('choices').innerHTML=r.choice?[0,1].map(x=>btn(files[r.j].at(x?-2:-4),'choose('+x+')')).join(''):''
+ $('meter').style.width=100*(s.p+1)/rows.length+'%'
+ save(0);clearTimeout(timer)
+ if(r.choice)stop()
+ if(auto)timer=setTimeout(next,Math.max(1800+r.t.length*48,voiceTime+450))
+}
+function toggle(){if(auto)return stop();auto=true;$('autoBtn').textContent='Pause';show()}
+function choose(x){s.d[get(s.p).j]=x;s.p++;while(rows[s.p]?.post&&s.d[core+rows[s.p].post[0]]==null)s.p++;show()}
+function next(){if(get(s.p).choice)return;if(s.p===rows.length-1)return pop('End of episode','<p>One Cupcake · @eri vaun<br>Switchboard expansion</p>'+btn('Revisit choices','route()')+btn('Return to title','homePage()'));s.p++;while(rows[s.p]?.post&&s.d[core+rows[s.p].post[0]]==null)s.p++;show()}
+function go(p){stop();s.p=p;points.forEach((a,j)=>{if(a>=p)delete s.d[j]});show()}
+function back(){let p=Math.max(0,s.p-1);while(rows[p]?.post&&s.d[core+rows[p].post[0]]==null)p--;go(p)}
+function pop(t,h){stop();silence();$('modal').innerHTML='<button style="float:right;width:auto" onclick="$(\'modal\').close()">✕</button><h3>'+t+'</h3>'+h;$('modal').showModal();$('modal').scrollTop=0}
+function route(){pop('Decision archive','<p>Replaying a decision resets later choices.</p>'+[...branches.keys()].sort((a,b)=>branches[a]-branches[b]).map(j=>{let f=files[j];return btn((s.d[j]==null?'◇ ':'◆ ')+f[0]+(s.d[j]!=null?'<br><small>'+f.at(s.d[j]?-2:-4)+'</small>':''),'go('+branches[j]+')')}).join(''))}
+function chapters(){pop('Episode 01',acts.map(([t],i)=>btn(t,'go('+starts[i]+')')).join('')+btn('Switchboard • All branches','route()'))}
+function historyBox(){pop('Recent dialogue',rows.slice(Math.max(0,s.p-50),s.p+1).map((_,i)=>{let p=Math.max(0,s.p-50)+i,r=get(p);return btn('<small>'+esc(r.w)+'</small><br>'+esc(r.t),'go('+p+')')}).reverse().join(''))}
+function loadSlot(n){s=read(n);show()}
+function slots(){pop('Local saves',[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
+function homePage(){stop();silence();music.pause();$('modal').close();$('home').hidden=false;$('game').hidden=true;last=-1
+$('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Begin episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
+function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 66 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
+document.onkeydown=e=>{if($('modal').open||$('game').hidden)return;if([' ','ArrowRight'].includes(e.key)){e.preventDefault();next()}if(e.key==='ArrowLeft')back();if(e.key==='Escape')chapters()}
+const music=new Audio(),speech=new Audio()
+music.loop=true
+let tune='',voiceTime=0,cut,level=read('level')||{music:35,speech:95,fx:1}
+function silence(){speech.pause();clearTimeout(cut);speech.onplaying=null;music.volume=level.music/100}
+function sound(r){effects();
+ silence();voiceTime=0
+ let song=r.j!=null&&r.j<core?'office':r.e!=null?'home':r.i===0&&r.img===6?'office':score[r.i]
+ if(r.i===10&&+r.key?.split('.')[1]>=420){music.pause()}
+ else{
+ if(song!==tune){music.src='music/'+song+'.mp3';tune=song}
+ if(music.paused&&level.music)music.play().catch(()=>{})
+ }
+ let cue=cues[r.key]
+ if(!cue||!level.speech)return
+ let [file,from,to]=cue
+ voiceTime=(to-from)*1000
+ if(!speech.src.endsWith('/'+file+'.mp3'))speech.src='speech/'+file+'.mp3'
+ speech.currentTime=from;speech.volume=level.speech/100
+ speech.onplaying=()=>{music.volume=level.music/185;clearTimeout(cut);cut=setTimeout(silence,Math.max(0,(to-speech.currentTime)*1000))}
+ speech.play().catch(()=>{})
+}
+function settings(){if(!$('game').hidden)effects();document.body.classList.toggle('still',!level.fx);music.volume=level.music/100;try{localStorage.setItem('bw3level',JSON.stringify(level))}catch{}}
+function mix(){pop('Sound & motion',['music','speech'].map(k=>'<p>'+ (k==='music'?'Original score':'Recorded dialogue')+'<input type=range min=0 max=100 value="'+level[k]+'" oninput="level.'+k+'=+this.value;settings()"></p>').join('')+'<p><label><input type=checkbox '+(level.fx?'checked':'')+' onchange="level.fx=this.checked;settings()"> Animated effects</label></p>'+btn('Replay current line','show()')+btn('Browse illustrations','gallery()'))}
+const albums=['cast','pr01','pr02','pr03','pr04','one01','one02','one03','two01','two02','g12','three01','g3','g4','g5','g6','g7','g8','g9','g10','g11','g13','g14','g15']
+const names=['The company','Seven seconds','The slide','The week','Keep my half','The right ones','First photo','Eleven seconds','Orientation','Mortality Services','South gate','Table for two','Study break','Friendship Festival','The things we keep','The scrapbook','Four uninvited guests','The following minute','The following day','Leave a message','Switchboard','Personal effects','Expressions','Blackwood after hours']
+function gallery(i=0){i=(i+albums.length)%albums.length;let name=albums[i],z=name.startsWith('g')?4:3
+ pop('Illustrations　'+(i+1)+' / '+albums.length,'<div class="spread"><button onclick="gallery('+(i-1)+')">‹</button><strong>'+names[i]+'</strong><button onclick="gallery('+(i+1)+')">›</button></div><div class="tiles" style="--z:'+z+'">'+Array.from({length:z*z},(_,k)=>'<button aria-label="Illustration '+(k+1)+'" onclick="detail('+i+','+k+')" style="background-image:url(art/'+name+'.webp);background-position:'+100*(k%z)/(z-1)+'% '+100*Math.floor(k/z)/(z-1)+'%"></button>').join('')+'</div>'+btn('Close gallery','modal.close()'))}
+function detail(i,k){let a=albums[i],z=a.startsWith('g')?4:3,p=rows.findIndex(r=>frame(r)===a+':'+k)
+ pop(names[i],'<div class="detail" style="background-image:url(art/'+a+'.webp);background-size:'+100*z+'%;background-position:'+100*(k%z)/(z-1)+'% '+100*Math.floor(k/z)/(z-1)+'%"></div>'+btn('Back to grid','gallery('+i+')')+(p>=0?btn('Start from this scene','go('+p+')'):''))}
+settings()
+const spell=document.createElement('canvas')
+spell.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%'
+$('game').insertBefore(spell,$('meter'))
+let fx=spell.getContext('2d'),frameId
+function playFX(ms){
+ if($('game').hidden||!level.fx||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){frameId=null;return}
+ let r=get(s.p),w=spell.clientWidth,h=$('art').clientHeight,t=ms*.001
+ if(spell.width!==w||spell.height!==spell.clientHeight){spell.width=w;spell.height=spell.clientHeight}
+ fx.clearRect(0,0,w,spell.height)
+ let magic=r.i>=2&&r.i<=8&&!r.j&&/MADISON|YUKI|LUX|CROWD|VELVETTE/.test(r.w),color=/LUX/.test(r.w)?'255,201,110':magic?'255,89,219':'255,221,186'
+ if(magic)for(let b=0;b<3;b++){
+ fx.beginPath()
+ for(let x=0;x<w;x+=4){
+ let y=h*(.65+.115*Math.sin(x/w*7+t*.9+b*.4)+.06*Math.sin(t*.5+x/w*5))
+ fx.lineTo(x,y)}
+ fx.strokeStyle='rgba('+color+',.46)';fx.shadowBlur=10;fx.shadowColor='rgb('+color+')';fx.lineWidth=1;fx.stroke()
+ }
+ fx.shadowBlur=0
+ for(let i=1;i<=55;i++){
+ let x=w*((i*.618+Math.sin(t*.3+i)*.023)%1),y=h*(1-((i*7.15+t*(.022+.009*(i%4)))%1))
+ fx.fillStyle='rgba('+color+','+(.38+.34*Math.sin(t*2+i))+')'
+ fx.beginPath();fx.arc(x,y,i%4*.52+.35,0,Math.PI*2);fx.fill()
+ }
+ if(r.key==='0.1'||r.key==='0.0'){
+ let g=fx.createRadialGradient(w*.53,h*.76,0,w*.53,h*.76,42)
+ g.addColorStop(0,'rgba(255,60,70,'+(.43+.4*Math.sin(t*6))+')');g.addColorStop(1,'transparent');fx.fillStyle=g;fx.fillRect(0,0,w,h)
+ }
+ frameId=requestAnimationFrame(playFX)
+}
+function effects(){if(!frameId)frameId=requestAnimationFrame(playFX);if(!level.fx)fx.clearRect(0,0,spell.width,spell.height)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();music.pause();stop()}else if(!$('game').hidden){effects();if(level.music)music.play().catch(()=>{})}})
+
+for(let i=0;i<38;i++)$('home').insertAdjacentHTML('beforeend','<i style="left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*8+'s"></i>')
+homePage()

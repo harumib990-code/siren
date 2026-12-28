@@ -1,0 +1,14 @@
+@font-face{font-family:Cinzel;src:url(title.woff2)}
+h1{font:500 6.8vw/1.15 Cinzel,serif;letter-spacing:-.06em}h2{font-family:Cinzel;letter-spacing:.7em}em{font-size:3.3vw}
+main section{background:#09081d75;backdrop-filter:blur(10px);border-radius:5px}
+#art img{animation:appear .48s ease-out}
+@keyframes appear{from{opacity:.4;filter:brightness(1.5)}}
+#rain{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#rain:before,#rain:after{content:"";position:absolute;inset:-150px;background:linear-gradient(100deg,transparent 49%,#ffffff60 50%,transparent 51%) 0 0/43px 60px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);mask-size:85px 150px;animation:fall .7s linear infinite}
+#rain:after{inset:-75px;opacity:.45;animation-duration:1.3s;transform:translateX(15px)}
+@keyframes fall{to{background-position:-43px 300px}}
+.still *,.still *:after,.still *:before{animation:none!important} .still #rain,.still i{display:none}
+dialog:has(.tiles),dialog:has(.detail){width:min(1020px,96%);padding:14px}.tiles{display:grid;grid-template-columns:repeat(var(--z),1fr);gap:5px}.tiles button,.detail{aspect-ratio:16/9;background-size:calc(var(--z)*100%);border:0;padding:0}.tiles button:hover{outline:2px solid pink;z-index:1}.spread{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.spread button{width:auto;padding:2px 18px;font-size:24px}.bar{align-items:center}input[type=range]{display:block;width:100%;accent-color:pink}
+@media(max-aspect-ratio:1/1){h1{font-size:13vw}em{font-size:8vw}main{bottom:8%}section button{padding:12px}#art{bottom:30%}.bar button{font-size:12px;padding:10px 5px}#home{background-position:76% center}#line{max-height:30vh}}
+@media(max-height:590px){main section{margin-top:10px}section button{padding:7px 10px}main{top:46%}h1{margin:5px 0 0;font-size:8vh}h2{margin:0}em{font-size:5vh}footer{bottom:1%}#box{padding:8px 3% 2px}#line{margin:5px 0;min-height:1.5em}nav{top:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}#rain{display:none}}
