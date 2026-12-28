@@ -13,3 +13,5 @@ Open index.html in a modern browser or serve the folder with `python -m http.ser
 ## Project files
 
 The screenplay is in story.js. Switchboard scenes are in extra.js and additional decisions are in routes.js. Art direction and music cues live in shots.js, with voice timing in voices.js. The game runs from index.html, style.css and app.js. Keep the art, music and speech folders alongside them. Cinzel is bundled with its license.
+
+To move between deployments, open Saves during play and download your progress. On the new site choose Load save, then Import save file.

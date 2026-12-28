@@ -104,7 +104,29 @@ function route(){pop('Decision archive','<p>Replaying a decision resets later ch
 function chapters(){pop('Episode 01',acts.map(([t],i)=>btn(t,'go('+starts[i]+')')).join('')+btn('Switchboard • All branches','route()'))}
 function historyBox(){pop('Recent dialogue',rows.slice(Math.max(0,s.p-50),s.p+1).map((_,i)=>{let p=Math.max(0,s.p-50)+i,r=get(p);return btn('<small>'+esc(r.w)+'</small><br>'+esc(r.t),'go('+p+')')}).reverse().join(''))}
 function loadSlot(n){s=read(n);show()}
-function slots(){pop('Local saves',[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
+function exportProgress(){
+ const blob=new Blob([JSON.stringify({edition:'switchboard-1',p:s.p,d:s.d})],{type:'application/json'})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob)
+ link.download='Blackwood-'+s.p+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+async function importProgress(file){
+ if(!file)return
+ try{
+  if(file.size>32000)throw Error()
+  const {edition,p,d}=JSON.parse(await file.text())
+  if(edition!=='switchboard-1'||!Number.isInteger(p)||!rows[p]||!d||Array.isArray(d)||typeof d!=='object')throw Error()
+  for(const [k,v] of Object.entries(d)){
+   if(!/^([0-9]|[1-5][0-9]|6[0-5])$/.test(k)||points[k]>=p||![0,1].includes(v))throw Error()
+  }
+  if(rows[p].result&&d[rows[p].j]==null)throw Error()
+  if(read(0)&&!confirm('Replace your autosave with this file? Manual saves will stay intact.'))return
+  s={p,d};show()
+ }catch{$('fileError').textContent='Choose a Blackwood save exported from this edition.'}
+}
+function slots(){pop('Local saves',($('game').hidden?'':btn('Download current progress','exportProgress()'))+'<label style="display:block;padding:14px 18px;cursor:pointer">Import save file<input type=file accept=".json" hidden onchange="importProgress(this.files[0]);this.value=null"></label><small id=fileError role=alert></small>'+[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
 function homePage(){stop();silence();music.pause();$('modal').close();$('home').hidden=false;$('game').hidden=true;last=-1
 $('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Begin episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
 function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 66 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
