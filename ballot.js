@@ -250,6 +250,6 @@ function ballotMenu(){
 function startPoll(n){go(branches[election.base+n],true)}
 function jumpStory(step){
  let p=s.p+step
- while(rows[p]&&((s.only&&rows[p].poll==null)||(rows[p].post&&s.d[core+rows[p].post[0]]==null)))p+=step
+ while(rows[p]&&((s.only===true&&rows[p].poll==null||s.only===2&&rows[p].gala==null)||(rows[p].post&&s.d[core+rows[p].post[0]]==null)))p+=step
  return rows[p]?p:s.p
 }
