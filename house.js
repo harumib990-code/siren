@@ -183,6 +183,7 @@ function balance(){
 function settlement(n){
  const {cash,votes,label}=balance()
  if(!n)return 'Pip tips the year’s takings onto the pool table. Your syndicate took '+label+'. Duncan lays an egg in the corner pocket. The motion to count it as a proxy carries.'
+ if(votes===12)return n===1?'Unanimous. That gives you the university, the land under it and, according to this very old bit of vellum, all twelve months of the year.':'You sell February to a law firm. Every deadline on campus jumps forward four weeks. Six hundred seniors die of old age waiting for the registrar to fix it. The firm bills by the century.'
  if(votes>=7)return n===1?'Congratulations, you own a university. We won it off the bishop in March. He thought a virgin could get through a whole semester here.':'Your first act is to abolish tuition. Your second is to put a coin slot on every exit. By lunch the philosophy department has proved the existence of a back door.'
  if(cash>=9000)return n===1?'Nine grand on a single claim. Yuki, I could kiss you. Actually, itemize that. I can get us both dental.':'Yuki buys the stadium naming rights and calls it My Mother Was Right About You. Her ex has to say it every Saturday on local radio. He does the weather too.'
  if(cash)return n===1?'You got paid. I got the deciding vote. You know what I’ve always wanted to do with a whole university?':'Pip moves the campus six feet to the left. Her flat now qualifies for free delivery. The geology building takes out a small parish in Wales.'
