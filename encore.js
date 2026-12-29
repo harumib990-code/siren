@@ -123,28 +123,29 @@ const reprises=[
  ['The coroner asks the tuba player for a low B flat. Hamish comes out in instalments.','The pilot has ceased to exist. Hamish buys his simulator and spends his winnings on a really good pair of walking shoes.'],
  ['Tits has lost tenure but gained six million subscribers and a cease-and-desist from a kitchenware company.','Campus police have drawn a chalk outline around the chancellor’s portrait. He’s asked if they can do one that’s a bit more flattering.']
 ]
-function installEncore(){
+function installEncore(wet=false){
+ const album=wet?'tide:':'encore:', actsList=wet?tides:showActs
  const old=rows.slice(),base=files.length,seq=[],refs=[]
- showActs.forEach(([k,title,lines,prompt,a,b],n)=>{
+ actsList.forEach(([k,title,lines,prompt,a,b],n)=>{
   const j=files.length
   files.push([title,0,a[0],a[1],b[0],b[1]])
-  let frame='encore:'+k,song
-  const push=(w,t,props={})=>seq.push({i:4,frame,song,w,t,gala:n,...props})
-  push('BEST IN SHOW  /  0'+(n+1),title)
+  let frame=album+k,song
+  const push=(w,t,props={})=>seq.push({i:4,frame,song,w,t,...(wet?{tide:n}:{gala:n}),...props})
+  push((wet?'SIRENIX  /  0':'BEST IN SHOW  /  0')+(n+1),title)
   const first=seq.at(-1)
   for(let line of lines){
-   if(line[0]==='@'){frame='encore:'+line[1];line=line.slice(3)}
-   if(line[0]==='~'){song='poll'+line[1];push('♫  MUSICAL NUMBER',line.slice(3));continue}
-   if(line[0]==='!'){push('BACKSTAGE','',{bit:+line[1]});continue}
+   if(line[0]==='@'){frame=album+line[1];line=line.slice(3)}
+   if(line[0]==='~'){song=(wet?'tide':'poll')+line[1];push('♫  MUSICAL NUMBER',line.slice(3));continue}
+   if(line[0]==='!'){push('BACKSTAGE','',wet?{ripple:+line[1]}:{bit:+line[1]});continue}
    const [w,t]=line.includes('|')?line.split('|'):['',line]
    push(w,t)
   }
-  push('JUDGES’ TABLE',prompt,{j,choice:true})
+  push(wet?'SIRENIX':'JUDGES’ TABLE',prompt,{j,choice:true})
   refs.push([first,seq.at(-1)])
   push('VERDICT','',{j,result:true})
  })
- seq.push({i:4,gala:5,frame:'encore:8',w:'AFTER THE SHOW',curtain:true})
- rows.splice(rows.findIndex(r=>r.key==='4.96'),0,...seq)
+ seq.push(wet?{i:4,tide:7,frame:'tide:8',w:'THE MORNING AFTER',dry:true}:{i:4,gala:5,frame:'encore:8',w:'AFTER THE SHOW',curtain:true})
+ rows.splice(rows.findIndex(r=>r.key===(wet?'4.158':'4.96')),0,...seq)
  for(const list of [starts,points,branches])list.forEach((p,j)=>list[j]=rows.indexOf(old[p]))
  refs.forEach(([first,choice])=>{branches.push(rows.indexOf(first));points.push(rows.indexOf(choice))})
  return {old,base}
