@@ -44,7 +44,7 @@ function ending(){
  ['BEE  /  THE STAGE',bee?(d[13]===1?'Three seconds before the concrete sets, a pink thread tightens around Bee’s waist. The net she made with Madison hauls her out, shoeless, furious and alive.':'Bee lives. She testifies before the safety board with a sock puppet in each hand because the university’s lawyers told her she couldn’t name names.'):'They find Bee’s headset embedded in the concrete. Every time someone stands on the yellow footprints, her voice comes up through the soles of their shoes. Move. Please. Move.',8],
  ['GLEN  /  PARKING',d[14]===0?'At his wedding Glen cites his husband for reckless affection. A horse in the back row cries into its hat.':'Glen’s fiancé keeps a little jar of quarters on the mantelpiece. Once a year he spends one at the meter. Fifteen minutes is just enough for their first dance.',3],
  ['CHRISTOPHER  /  LINE SIX',kit?'Kit steps out into daylight. Thirty-nine Christmas stockings spill out behind him. Nell is halfway up the stairs before she realizes he’s older than the boy she’s been picturing. He still ducks his head exactly the same way when she kisses him.':'The lift doors open on the other third floor. Kit has put a second chair beside his own. On the wall a yellow phone rings every night at eight. For the first time in his life he gets to be the one who says hang on, Mum, I’ve got another call.',6],
- [open?(kit?'ENDING I  /  OFFICE HOURS':'ENDING II  /  THE NIGHT SHIFT'):(kit?'ENDING III  /  HOME FOR CHRISTMAS':'ENDING IV  /  PLEASE HOLD'),open?(kit?'Kit and Nell turn the switchboard into a walk-in service. There’s a kitchen, a quiet room and a sign that says YOU CAN JUST SIT HERE. The first person through the door is a little girl with a box of ruined cakes.':'Next September every new student gets a headset. On their first shift they hear Kit explain how to sit with somebody in the dark. By Christmas the university has to start paying him. He spends it all on postage.'):(kit?'Nell locks the office for Christmas. At home her son is sitting on the counter eating biscuits. She lets the telephone ring seven times before taking it off the hook. There is no emergency in the world that can have this particular afternoon.':'Nell moves into the exchange. In the evenings mother and son watch the same television show thirty-nine years apart. She laughs a little early so he knows which bits he’s going to like.'),open?3:6],
+ [open?(kit?'ENDING I  /  OFFICE HOURS':'ENDING II  /  THE NIGHT SHIFT'):(kit?'ENDING III  /  HOME FOR CHRISTMAS':'ENDING IV  /  PLEASE HOLD'),open?(kit?'Kit and Nell open the exchange to walk-ins. For a fiver you can speak to the dead. For twenty, Nell will stand behind your dead father making him say he was proud of you. There’s a queue round the block.':'Every freshman gets a headset and a mandatory shift on the exchange. Kit sells recordings of last words to the English department. So far the most common dying metaphor is “No, the other fucking left.”'):(kit?'Nell locks the office for Christmas. Kit brings home the tape of next Saturday’s racing results. By Boxing Day his mother owns a horse and the horse owns a better horse.':'Nell and Kit watch television thirty-nine years apart. Each Friday she rings him with the name of a business about to fold. On Monday she finds another branch of Kit’s Sandwiches where it used to be.'),open?3:6],
  ['MADISON  /  SEVEN SECONDS',d[0]===0?'A letter arrives addressed to Adison. Inside, in a child’s handwriting, are the words I SAVED YOU HALF. There’s a crescent of icing where a stamp ought to be.':'A message arrives for Anybody. Seven seconds long. Two girls laughing so hard under a slide that neither can get the words out. When it ends, the little red light stays on.',1]]
 }
 const echoes=[
@@ -56,8 +56,8 @@ const echoes=[
 [36,41,'Inside the bag, beside the croissant, Simon finds a single folded square of paper. He hands it to Maya.','The joke about the gown comes back to him. “She always got there before I did,” he tells Maya.']]
 for(let [a,b,x,y] of echoes)rows[points[b+core]].echo=[a+core,x,y]
 for(let e=0;e<5;e++)rows.push({i:10,e})
-function read(n){try{return JSON.parse(localStorage.getItem('bw3'+n))}catch{return null}}
-function save(n){try{localStorage.setItem('bw3'+n,JSON.stringify(s))}catch{$('who').textContent='Storage unavailable'}}
+function read(n){try{let q=JSON.parse(localStorage.getItem('bw3'+n));if(q&&Number.isInteger(q.p)&&!q.version)q.p=rows.indexOf(house.old[q.p]);return q}catch{return null}}
+function save(n){try{localStorage.setItem('bw3'+n,JSON.stringify({...s,version:2}))}catch{$('who').textContent='Storage unavailable'}}
 const postscripts=[
  [4,'THE CALENDAR','The tiny drawing on the calendar has survived six moves. It goes into the file under proof of attendance.','On April first the little hole in the page opens like an eye. The calendar sees her this time.', 'one01:3'],
  [5,'LOST PROPERTY','The custodian finds the description. Cheap is crossed out so many times the paper has gone soft. He wraps the bead in it anyway.','There are two copies of the ticket. Kelly takes one. In a coat across town, the other starts to hum.', 'g13:9'],
@@ -69,7 +69,8 @@ const postscripts=[
  [43,'THE NEXT MESSAGE','Kelly finds a pool with a pay phone outside. She checks the depth of the water before dialing.','The custodian keeps sitting there. When the little girl finally gets to the end of the sentence he answers. Hello.', 'g12:13']
 ]
 rows.splice(rows.length-2,0,...postscripts.map(post=>({i:10,post,frame:post[4]})))
-function get(p){let r=rows[p];if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
+const house=installHouse()
+function get(p){let r=rows[p];if(r.ledger!=null)return {...r,t:settlement(r.ledger)};if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
 if(r.echo&&s.d[r.echo[0]]!=null)return {...r,t:r.echo[1+s.d[r.echo[0]]]+' '+r.t};if(r.result)return {...r,t:files[r.j].at(s.d[r.j]?-1:-3)}
 return r}
 function bg(n){
@@ -87,6 +88,7 @@ function show(){
  let r=get(s.p);bg(frame(r));sound(r)
  $('chapter').textContent=acts[r.i][0].split(' /')[0]+(r.j!=null&&r.j<core?'  •  SWITCHBOARD':'')
  $('who').textContent=r.w==='◆'?'◆  '+acts[r.i][0].split('/ ')[1]:r.w||'✦'
+ if(r.house)$('chapter').textContent=balance().label
  $('line').textContent=r.t;$('line').scrollTop=0
  $('choices').innerHTML=r.choice?[0,1].map(x=>btn(files[r.j].at(x?-2:-4),'choose('+x+')')).join(''):''
  $('meter').style.width=100*(s.p+1)/rows.length+'%'
@@ -96,16 +98,16 @@ function show(){
 }
 function toggle(){if(auto)return stop();auto=true;$('autoBtn').textContent='Pause';show()}
 function choose(x){s.d[get(s.p).j]=x;s.p++;while(rows[s.p]?.post&&s.d[core+rows[s.p].post[0]]==null)s.p++;show()}
-function next(){if(get(s.p).choice)return;if(s.p===rows.length-1)return pop('End of episode','<p>One Cupcake · @eri vaun<br>Switchboard expansion</p>'+btn('Revisit choices','route()')+btn('Return to title','homePage()'));s.p++;while(rows[s.p]?.post&&s.d[core+rows[s.p].post[0]]==null)s.p++;show()}
+function next(){if(get(s.p).choice)return;if(s.p===rows.length-1)return pop('End of episode','<p>One Cupcake · @eri vaun<br>House Rules</p>'+btn('Revisit choices','route()')+btn('Return to title','homePage()'));s.p++;while(rows[s.p]?.post&&s.d[core+rows[s.p].post[0]]==null)s.p++;show()}
 function go(p){stop();s.p=p;points.forEach((a,j)=>{if(a>=p)delete s.d[j]});show()}
 function back(){let p=Math.max(0,s.p-1);while(rows[p]?.post&&s.d[core+rows[p].post[0]]==null)p--;go(p)}
 function pop(t,h){stop();silence();$('modal').innerHTML='<button style="float:right;width:auto" onclick="$(\'modal\').close()">✕</button><h3>'+t+'</h3>'+h;$('modal').showModal();$('modal').scrollTop=0}
 function route(){pop('Decision archive','<p>Replaying a decision resets later choices.</p>'+[...branches.keys()].sort((a,b)=>branches[a]-branches[b]).map(j=>{let f=files[j];return btn((s.d[j]==null?'◇ ':'◆ ')+f[0]+(s.d[j]!=null?'<br><small>'+f.at(s.d[j]?-2:-4)+'</small>':''),'go('+branches[j]+')')}).join(''))}
-function chapters(){pop('Episode 01',acts.map(([t],i)=>btn(t,'go('+starts[i]+')')).join('')+btn('Switchboard • All branches','route()'))}
+function chapters(){pop('Episode 01',btn('House Rules · 12 bets','houseMenu()')+acts.map(([t],i)=>btn(t,'go('+starts[i]+')')).join('')+btn('Switchboard • All branches','route()'))}
 function historyBox(){pop('Recent dialogue',rows.slice(Math.max(0,s.p-50),s.p+1).map((_,i)=>{let p=Math.max(0,s.p-50)+i,r=get(p);return btn('<small>'+esc(r.w)+'</small><br>'+esc(r.t),'go('+p+')')}).reverse().join(''))}
 function loadSlot(n){s=read(n);show()}
 function exportProgress(){
- const blob=new Blob([JSON.stringify({edition:'switchboard-1',p:s.p,d:s.d})],{type:'application/json'})
+ const blob=new Blob([JSON.stringify({edition:'switchboard-2',p:s.p,d:s.d})],{type:'application/json'})
  const link=document.createElement('a')
  link.href=URL.createObjectURL(blob)
  link.download='Blackwood-'+s.p+'.json'
@@ -116,10 +118,10 @@ async function importProgress(file){
  if(!file)return
  try{
   if(file.size>32000)throw Error()
-  const {edition,p,d}=JSON.parse(await file.text())
-  if(edition!=='switchboard-1'||!Number.isInteger(p)||!rows[p]||!d||Array.isArray(d)||typeof d!=='object')throw Error()
+  let {edition,p,d}=JSON.parse(await file.text())
+  if(edition==='switchboard-1')p=rows.indexOf(house.old[p]);if(!['switchboard-1','switchboard-2'].includes(edition)||!Number.isInteger(p)||!rows[p]||!d||Array.isArray(d)||typeof d!=='object')throw Error()
   for(const [k,v] of Object.entries(d)){
-   if(!/^([0-9]|[1-5][0-9]|6[0-5])$/.test(k)||points[k]>=p||![0,1].includes(v))throw Error()
+   if(!/^(0|[1-9][0-9]?)$/.test(k)||+k>=files.length||points[k]>=p||![0,1].includes(v))throw Error()
   }
   if(rows[p].result&&d[rows[p].j]==null)throw Error()
   if(read(0)&&!confirm('Replace your autosave with this file? Manual saves will stay intact.'))return
@@ -129,7 +131,7 @@ async function importProgress(file){
 function slots(){pop('Local saves',($('game').hidden?'':btn('Download current progress','exportProgress()'))+'<label style="display:block;padding:14px 18px;cursor:pointer">Import save file<input type=file accept=".json" hidden onchange="importProgress(this.files[0]);this.value=null"></label><small id=fileError role=alert></small>'+[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
 function homePage(){stop();silence();music.pause();$('modal').close();$('home').hidden=false;$('game').hidden=true;last=-1
 $('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Begin episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
-function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 66 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
+function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 78 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
 document.onkeydown=e=>{if($('modal').open||$('game').hidden)return;if([' ','ArrowRight'].includes(e.key)){e.preventDefault();next()}if(e.key==='ArrowLeft')back();if(e.key==='Escape')chapters()}
 const music=new Audio(),speech=new Audio()
 music.loop=true
