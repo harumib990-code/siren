@@ -29,3 +29,7 @@ Dead Air follows Last Orders in Act VII. Each casino ending changes the first ca
 Contempt takes place in Act IX. Continue from Dead Air or pick one of four cases from the title menu. Four of eight choices determine the jury split. The final choice combines with the split to produce six verdicts. The script lives in court.js. Earlier standalone stories remain under More musicals and Chapter select.
 
 Side B runs through Acts I, III, IV, VII, VIII and X. Full episode includes all 138 choices. Main story keeps the pilot and Switchboard with 76 choices and skips optional campus stories. The first nine Side B choices change later scenes, and the final two determine four possible lost-and-found reveals. The main menu also offers a jump to the first sound check. See sideb.js for the new scenes and lyrics.
+
+## Claim Check
+
+The pilot now leads to a Thursday continuation with eight more decisions, for 146 across the complete game. Advance past the last pilot message or select Claim Check on the title screen. The four Side B reveals change the opening scene. Seven choices carry into later exchanges and the final two combine to determine the outcome. The chapter includes nine illustrations and an original instrumental backing for One Previous Owner. The lyrics appear on screen. See claim.js for the story.
