@@ -33,3 +33,7 @@ Side B runs through Acts I, III, IV, VII, VIII and X. Full episode includes all 
 ## Claim Check
 
 The pilot now leads to a Thursday continuation with eight more decisions, for 146 across the complete game. Advance past the last pilot message or select Claim Check on the title screen. The four Side B reveals change the opening scene. Seven choices carry into later exchanges and the final two combine to determine the outcome. The chapter includes nine illustrations and an original instrumental backing for One Previous Owner. The lyrics appear on screen. See claim.js for the story.
+
+## Black Tie
+
+The next main-story chapter follows Claim Check at the Founders’ Ball. Continue from the previous chapter or choose Black Tie on the title screen. Four opening variants carry over the archive result. Ten decisions alternate between Lux and Velvette, bringing the game to 156 decisions. The last two decisions combine into four possible getaways. The script is in vows.js. Do Be a Darling and Some Assembly Required feature on-screen lyrics over original instrumental music.
