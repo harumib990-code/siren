@@ -180,21 +180,22 @@ const heist=[
 ['Sell the mic to Sirenix','Nix and Val sing the same note half a beat apart. The vibrations shake every loose coin in the chapel into their waiting shoes.'],
 ['Sell the mic to the bookies','Cash and Kit both yell “Double or nothing!” The bell obliges. Somewhere in the dark, a second bell answers.']]
 ]
-function installBell(radio=false){
- const album=radio?'air':'bell'
+function installBell(album='bell'){
+ const radio=album==='air',court=album==='court',act=court?9:7
+ const script=court?hearing:radio?broadcast:heist
  const old=rows.slice(),base=files.length,seq=[],refs=[];
- (radio?broadcast:heist).forEach(([title,k,lines,prompt,a,b],n)=>{
+ script.forEach(([title,k,lines,prompt,a,b],n)=>{
   const j=files.length
   files.push([title,0,a[0],a[1],b[0],b[1]])
   let frame=album+':'+k,song
-  const push=(w,t,props={})=>seq.push({i:7,frame,song,w,t,[album]:n,...props})
-  push((radio?'DEAD AIR  /  0':'LAST ORDERS  /  0')+(n+1),title)
+  const push=(w,t,props={})=>seq.push({i:act,frame,song,w,t,[album]:n,...props})
+  push((court?'CONTEMPT  /  0':radio?'DEAD AIR  /  0':'LAST ORDERS  /  0')+(n+1),title)
   const first=seq.at(-1)
   function compile(block,gate){
    for(let line of block){
     if(typeof line!=='string'){
      const start=frame
-     line.paths.forEach((path,value)=>{frame=start;compile(path,[line.from<0?-1:base+line.from,value])})
+     line.paths.forEach((path,value)=>{frame=start;compile(path,[line.from<0?line.from:base+line.from,value])})
      frame=start
      continue
     }
@@ -205,17 +206,17 @@ function installBell(radio=false){
    }
   }
   compile(lines)
-  push(radio?'ON AIR':'PLACE YOUR BET',prompt,{j,choice:true})
+  push(court?'THE BENCH':radio?'ON AIR':'PLACE YOUR BET',prompt,{j,choice:true})
   refs.push([first,seq.at(-1)])
-  push(radio?'LIVE':'PAYOUT','',{j,result:true})
+  push(court?'ON RECORD':radio?'LIVE':'PAYOUT','',{j,result:true})
  })
- seq.push(radio?{i:7,air:7,frame:"air:8",w:"OFF AIR",offAir:true}:{i:7,bell:7,frame:'bell:8',w:'LAST CALL',lastCall:true})
- rows.splice(rows.findIndex(r=>r.key==='7.35'),0,...seq)
+ seq.push(court?{i:9,court:7,frame:'court:8',w:'VERDICT',verdict:true}:radio?{i:7,air:7,frame:"air:8",w:"OFF AIR",offAir:true}:{i:7,bell:7,frame:'bell:8',w:'LAST CALL',lastCall:true})
+ rows.splice(rows.findIndex(r=>r.key===(court?'9.157':'7.35')),0,...seq)
  for(const list of [starts,points,branches])list.forEach((p,j)=>list[j]=rows.indexOf(old[p]))
  refs.forEach(([first,choice])=>{branches.push(rows.indexOf(first));points.push(rows.indexOf(choice))})
  return {old,base}
 }
-function wrongBranch(r,d=s.d){return r.gate&&(r.gate[0]===-1?casinoResult(d):(d[r.gate[0]]??0))!==r.gate[1]}
+function wrongBranch(r,d=s.d){return r.gate&&(r.gate[0]===-2?radioResult(d):r.gate[0]===-1?casinoResult(d):(d[r.gate[0]]??0))!==r.gate[1]}
 function lastCall(){
  const d=n=>s.d[casino.base+n]||0
  return [
