@@ -1,11 +1,11 @@
 # Blackwood University · One Cupcake
 
-Last Orders, a dark comedy adaptation of the musical horror comedy pilot by @eri vaun. Adult language, graphic violence, coercion, self-harm, suicide and bereavement.
+Dead Air, a dark comedy adaptation of the musical horror comedy pilot by @eri vaun. Adult language, graphic violence, coercion, self-harm, suicide and bereavement.
 
 Open index.html in a modern browser or serve the folder with `python -m http.server 8000`. No build tools or external services required. On a phone use the deployed site.
 
 * Tap the picture or dialogue, press Space or use the arrow keys. Auto advances until a decision. Audio controls let you adjust the original instrumental score, replay voiced lines and disable animated effects.
-* The overture and ten acts contain 112 decisions including 22 Switchboard interludes, 12 House Rules bets, 12 election decisions, six talent show decisions, eight Sirenix decisions and eight Last Orders bets. Some options change a line, others carry into later scenes. The four Switchboard endings depend on Christopher and the final call. The betting pool has four additional outcomes. Choose Chapter select → House Rules to revisit the bets.
+* The overture and ten acts contain 120 decisions including 22 Switchboard interludes, 12 House Rules bets, 12 election decisions, six talent show decisions, eight Sirenix decisions, eight Last Orders bets and eight Dead Air decisions. Some options change a line, others carry into later scenes. The four Switchboard endings depend on Christopher and the final call. The betting pool has four additional outcomes. Choose Chapter select → House Rules to revisit the bets.
 * The decision archive lets you replay a scene. Going back clears later decisions. Use one of four manual saves to preserve a route. Progress is local to this browser and site.
 * The gallery contains spoilers. Select a frame to enlarge it or jump to a matching scene. Images are generated interpretations of the supplied character designs.
 * Dialogue is partially voiced in the opening. Songs are presented as lyrics over instrumental music. The score and voice clips were made with Sound.
@@ -23,3 +23,5 @@ Best in Show runs as a standalone talent show from the title screen and during A
 Sirenix runs after the Sirenic chorus in Act IV or directly from the title screen. The eight choices lead to eight possible closing scenes. The two original instrumental tracks accompany on-screen lyrics. See sirenix.js for the script and encore.js for the shared interlude player.
 
 Last Orders follows the Sirenix crew into the chapel casino in Act VII. Play it separately from the title menu. The first six bets each select an alternate scene. The final two determine one of four endings. The script is in bell.js. Two instrumental pieces accompany the new lyrics.
+
+Dead Air follows Last Orders in Act VII. Each casino ending changes the first caller. The standalone menu lets you pick a caller or resume from the casino autosave. Six earlier bets in Dead Air change later scenes and the final two determine one of four closing jokes. See air.js for the script. Two original backing tracks accompany the on-screen lyrics.
