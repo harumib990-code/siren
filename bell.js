@@ -181,15 +181,16 @@ const heist=[
 ['Sell the mic to the bookies','Cash and Kit both yell “Double or nothing!” The bell obliges. Somewhere in the dark, a second bell answers.']]
 ]
 function installBell(album='bell'){
- const radio=album==='air',court=album==='court',claim=album==='claim',vows=album==='vows',act=claim||vows?10:court?9:7
- const script=vows?reception:claim?claims:court?hearing:radio?broadcast:heist
+ const radio=album==='air',court=album==='court',claim=album==='claim',vows=album==='vows',suite=album==='suite',act=claim||vows||suite?10:court?9:7
+ const script=suite?honeymoon:vows?reception:claim?claims:court?hearing:radio?broadcast:heist
  const old=rows.slice(),base=files.length,seq=[],refs=[];
  script.forEach(([title,k,lines,prompt,a,b],n)=>{
   const j=files.length
   files.push([title,0,a[0],a[1],b[0],b[1]])
-  let frame=album+':'+k,song
+  const art=k=>suite&&k>=9?'mirror:'+(k-9):album+':'+k
+  let frame=art(k),song=suite?(n<4?'office':n<9?'storm':'threads'):undefined
   const push=(w,t,props={})=>seq.push({i:act,frame,song,w,t,[album]:n,...props})
-  push((vows?'BLACK TIE  /  ':claim?'CLAIM CHECK  /  0':court?'CONTEMPT  /  0':radio?'DEAD AIR  /  0':'LAST ORDERS  /  0')+(n+1),title)
+  push((suite?'HONEYMOON  /  ':vows?'BLACK TIE  /  ':claim?'CLAIM CHECK  /  0':court?'CONTEMPT  /  0':radio?'DEAD AIR  /  0':'LAST ORDERS  /  0')+(n+1),title)
   const first=seq.at(-1)
   function compile(block,gate){
    for(let line of block){
@@ -199,24 +200,25 @@ function installBell(album='bell'){
      frame=start
      continue
     }
-    if(line[0]==='@'){frame=album+':'+line[1];line=line.slice(3)}
+    if(line[0]==='@'){frame=art(/[A-I]/.test(line[1])?line.charCodeAt(1)-56:+line[1]);line=line.slice(3)}
     if(line[0]==='~'){song=album+line[1];push('♫  MUSICAL NUMBER',line.slice(3));continue}
     const [w,t]=line.includes('|')?line.split('|'):['',line]
     push(w,t,{gate})
    }
   }
   compile(lines)
-  push(vows?(n%2?'VELVETTE':'LUX'):claim?'YOUR CHOICE':court?'THE BENCH':radio?'ON AIR':'PLACE YOUR BET',prompt,{j,choice:true})
+  push(suite||vows?(n%2?'VELVETTE':'LUX'):claim?'YOUR CHOICE':court?'THE BENCH':radio?'ON AIR':'PLACE YOUR BET',prompt,{j,choice:true})
   refs.push([first,seq.at(-1)])
-  push(vows?'FOUNDERS’ BALL':claim?'THURSDAY':court?'ON RECORD':radio?'LIVE':'PAYOUT','',{j,result:true})
+  push(suite?'THE GRAND BLACKWOOD':vows?'FOUNDERS’ BALL':claim?'THURSDAY':court?'ON RECORD':radio?'LIVE':'PAYOUT','',{j,result:true})
  })
- seq.push(vows?{i:10,vows:9,frame:'vows:8',w:'JUST MARRIED',vowEnd:true}:claim?{i:10,claim:7,frame:'claim:8',w:'THE CLAIM',claimEnd:true}:court?{i:9,court:7,frame:'court:8',w:'VERDICT',verdict:true}:radio?{i:7,air:7,frame:"air:8",w:"OFF AIR",offAir:true}:{i:7,bell:7,frame:'bell:8',w:'LAST CALL',lastCall:true})
- rows.splice(claim||vows?rows.length:rows.findIndex(r=>r.key===(court?'9.157':'7.35')),0,...seq)
+ if(suite)for(let k=0;k<2;k++)seq.push({i:10,suite:11,frame:k?'suite:7':'mirror:5',escortLine:k})
+ seq.push(suite?{i:10,suite:11,frame:'mirror:8',w:'THE FIRST PHOTOGRAPH',suiteEnd:true}:vows?{i:10,vows:9,frame:'vows:8',w:'JUST MARRIED',vowEnd:true}:claim?{i:10,claim:7,frame:'claim:8',w:'THE CLAIM',claimEnd:true}:court?{i:9,court:7,frame:'court:8',w:'VERDICT',verdict:true}:radio?{i:7,air:7,frame:"air:8",w:"OFF AIR",offAir:true}:{i:7,bell:7,frame:'bell:8',w:'LAST CALL',lastCall:true})
+ rows.splice(claim||vows||suite?rows.length:rows.findIndex(r=>r.key===(court?'9.157':'7.35')),0,...seq)
  for(const list of [starts,points,branches])list.forEach((p,j)=>list[j]=rows.indexOf(old[p]))
  refs.forEach(([first,choice])=>{branches.push(rows.indexOf(first));points.push(rows.indexOf(choice))})
  return {old,base}
 }
-function wrongBranch(r,d=s.d){return r.gate&&(r.gate[0]===-4?claimResult(d):r.gate[0]===-3?sourceReveal(d):r.gate[0]===-2?radioResult(d):r.gate[0]===-1?casinoResult(d):(d[r.gate[0]]??0))!==r.gate[1]}
+function wrongBranch(r,d=s.d){return r.gate&&(r.gate[0]===-5?weddingResult(d):r.gate[0]===-4?claimResult(d):r.gate[0]===-3?sourceReveal(d):r.gate[0]===-2?radioResult(d):r.gate[0]===-1?casinoResult(d):(d[r.gate[0]]??0))!==r.gate[1]}
 function lastCall(){
  const d=n=>s.d[casino.base+n]||0
  return [

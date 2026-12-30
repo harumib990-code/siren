@@ -250,6 +250,6 @@ function ballotMenu(){
 function startPoll(n){go(branches[election.base+n],true)}
 function jumpStory(step){
  let p=s.p+step
- while(rows[p]&&((wrongBranch(rows[p])||s.only===9&&rows[p].vows==null||s.only===8&&rows[p].claim==null||s.only===7&&offPilot(rows[p])||s.only===6&&rows[p].court==null||s.only===5&&rows[p].air==null||s.only===4&&rows[p].bell==null||s.only===3&&rows[p].tide==null||s.only===true&&rows[p].poll==null||s.only===2&&rows[p].gala==null)||(rows[p].post&&s.d[core+rows[p].post[0]]==null)))p+=step
+ while(rows[p]&&((wrongBranch(rows[p])||s.only===10&&rows[p].suite==null||s.only===9&&rows[p].vows==null||s.only===8&&rows[p].claim==null||s.only===7&&offPilot(rows[p])||s.only===6&&rows[p].court==null||s.only===5&&rows[p].air==null||s.only===4&&rows[p].bell==null||s.only===3&&rows[p].tide==null||s.only===true&&rows[p].poll==null||s.only===2&&rows[p].gala==null)||(rows[p].post&&s.d[core+rows[p].post[0]]==null)))p+=step
  return rows[p]?p:s.p
 }

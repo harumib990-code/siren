@@ -79,7 +79,8 @@ const tribunal=installBell('court')
 const mainArc=installMainArc()
 const archive=installBell('claim')
 const wedding=installBell('vows')
-function get(p){let r=rows[p];if(r.vowEnd)return {...r,t:vowEnding()};if(r.claimEnd)return {...r,t:claimEnding()};if(r.reveal)return {...r,t:sideEnding()};if(r.verdict)return {...r,t:verdict()};if(r.offAir)return {...r,t:airEnding()};if(r.lastCall)return {...r,t:lastCall()};if(r.ripple!=null||r.dry)return {...r,t:tideText(r)};if(r.bit!=null||r.curtain)return {...r,t:curtainCall(r)};if(r.recall!=null||r.winner||r.end!=null)return {...r,t:ballotText(r)};if(r.ledger!=null)return {...r,t:settlement(r.ledger)};if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
+const resort=installBell('suite')
+function get(p){let r=rows[p];if(r.escortLine!=null){const [w,a,b]=escorts[escort()];return {...r,w:r.escortLine?"THE GETAWAY":"THE WEDDING PARTY",t:r.escortLine?b:a}}if(r.suiteEnd)return {...r,t:suiteEnding()};if(r.vowEnd)return {...r,t:vowEnding()};if(r.claimEnd)return {...r,t:claimEnding()};if(r.reveal)return {...r,t:sideEnding()};if(r.verdict)return {...r,t:verdict()};if(r.offAir)return {...r,t:airEnding()};if(r.lastCall)return {...r,t:lastCall()};if(r.ripple!=null||r.dry)return {...r,t:tideText(r)};if(r.bit!=null||r.curtain)return {...r,t:curtainCall(r)};if(r.recall!=null||r.winner||r.end!=null)return {...r,t:ballotText(r)};if(r.ledger!=null)return {...r,t:settlement(r.ledger)};if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
 if(r.echo&&s.d[r.echo[0]]!=null)return {...r,t:r.echo[1+s.d[r.echo[0]]]+' '+r.t};if(r.result)return {...r,t:files[r.j].at(s.d[r.j]?-1:-3)}
 return r}
 function bg(n){
@@ -97,6 +98,7 @@ function show(){
  let r=get(s.p);bg(frame(r));sound(r)
  $('chapter').textContent=acts[r.i][0].split(' /')[0]+(r.j!=null&&r.j<core?'  •  SWITCHBOARD':'')
  $('who').textContent=r.w==='◆'?'◆  '+acts[r.i][0].split('/ ')[1]:r.w||'✦'
+ if(r.suite!=null)$('chapter').textContent='HONEYMOON  •  '+(r.suite+1)+' / 12'
  if(r.vows!=null)$('chapter').textContent='BLACK TIE  •  '+(r.vows+1)+' / 10'
  if(r.claim!=null)$('chapter').textContent='CLAIM CHECK  •  '+(r.claim+1)+' / 8'
  if(r.duet!=null)$('chapter').textContent='SIDE B  •  '+duet[r.duet][2]
@@ -116,18 +118,18 @@ function show(){
 }
 function toggle(){if(auto)return stop();auto=true;$('autoBtn').textContent='Pause';show()}
 function choose(x){s.d[get(s.p).j]=x;s.p=jumpStory(1);show()}
-function next(){if(get(s.p).choice)return;if(s.only===6&&get(s.p).verdict)return pop('Contempt',btn('Try another case','courtMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===5&&get(s.p).offAir)return pop('Dead Air',btn('Continue to Contempt','go(branches[tribunal.base],6)','primary')+btn('Try another caller','radioMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===4&&get(s.p).lastCall)return pop('Last Orders',btn('Continue to Dead Air','go(branches[studio.base],5)','primary')+btn('Play again','casinoMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===3&&get(s.p).dry)return pop('Sirenix',btn('Play again','sirenMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===2&&get(s.p).curtain)return pop('Best in Show',btn('Play again','galaMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===true&&get(s.p).end===2)return pop('The Dirty Ballot',btn('Replay election','ballotMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.p===archive.old.length-1)return pop('End of pilot',btn('Continue to Claim Check','go(branches[archive.base],8)','primary')+btn('Return to title','homePage()'));if(s.p===rows.length-1)return pop('Black Tie · Curtain call',btn('Play another opening','vowsMenu()')+btn('Revisit choices','route()')+btn('Return to title','homePage()'));if(get(s.p).claimEnd)return pop('End of Claim Check',btn('Continue to Black Tie','go(branches[wedding.base],9)','primary')+btn('Try another reveal','claimMenu()')+btn('Revisit choices','route()')+btn('Return to title','homePage()'));s.p=jumpStory(1);show()}
+function next(){if(get(s.p).choice)return;if(s.only===6&&get(s.p).verdict)return pop('Contempt',btn('Try another case','courtMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===5&&get(s.p).offAir)return pop('Dead Air',btn('Continue to Contempt','go(branches[tribunal.base],6)','primary')+btn('Try another caller','radioMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===4&&get(s.p).lastCall)return pop('Last Orders',btn('Continue to Dead Air','go(branches[studio.base],5)','primary')+btn('Play again','casinoMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===3&&get(s.p).dry)return pop('Sirenix',btn('Play again','sirenMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===2&&get(s.p).curtain)return pop('Best in Show',btn('Play again','galaMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.only===true&&get(s.p).end===2)return pop('The Dirty Ballot',btn('Replay election','ballotMenu()')+btn('Continue full pilot','go('+(s.p+1)+')')+btn('Return to title','homePage()'));if(s.p===archive.old.length-1)return pop('End of pilot',btn('Continue to Claim Check','go(branches[archive.base],8)','primary')+btn('Return to title','homePage()'));if(s.p===rows.length-1)return pop('End of Honeymoon Suite',btn('Try another opening','suiteMenu()')+btn('Revisit choices','route()')+btn('Return to title','homePage()'));if(get(s.p).vowEnd)return pop('Black Tie · Curtain call',btn('Continue to Honeymoon Suite','go(branches[resort.base],10)','primary')+btn('Play another opening','vowsMenu()')+btn('Revisit choices','route()')+btn('Return to title','homePage()'));if(get(s.p).claimEnd)return pop('End of Claim Check',btn('Continue to Black Tie','go(branches[wedding.base],9)','primary')+btn('Try another reveal','claimMenu()')+btn('Revisit choices','route()')+btn('Return to title','homePage()'));s.p=jumpStory(1);show()}
 function go(p,only=false){stop();s.only=only;s.p=p;points.forEach((a,j)=>{if(a>=p)delete s.d[j]});show()}
 function back(){go(jumpStory(-1),s.only)}
 function pop(t,h){stop();silence();$('modal').innerHTML='<button style="float:right;width:auto" onclick="$(\'modal\').close()">✕</button><h3>'+t+'</h3>'+h;$('modal').showModal();$('modal').scrollTop=0}
 function route(){pop('Decision archive','<p>Replaying a decision resets later choices.</p>'+[...branches.keys()].sort((a,b)=>branches[a]-branches[b]).map(j=>{let f=files[j];return btn((s.d[j]==null?'◇ ':'◆ ')+f[0]+(s.d[j]!=null?'<br><small>'+f.at(s.d[j]?-2:-4)+'</small>':''),'go('+branches[j]+','+(s.only===7&&!offPilot(rows[branches[j]])?7:false)+')')}).join(''))}
 function musicals(){pop('Musicals',btn('Contempt','courtMenu()')+btn('Dead Air','radioMenu()')+btn('Last Orders','casinoMenu()')+btn('Sirenix','sirenMenu()')+btn('Best in Show','galaMenu()')+btn('The Dirty Ballot','ballotMenu()'))}
-function chapters(){pop('Episode 01',btn('After Claim Check · Black Tie','vowsMenu()')+btn('After the pilot · Claim Check','claimMenu()')+btn('Main story · Side B','pilotMenu()')+btn('Contempt · Play separately','courtMenu()')+btn('Dead Air · Play separately','radioMenu()')+btn('Last Orders · Play separately','casinoMenu()')+btn('Sirenix · Play separately','sirenMenu()')+btn('Best in Show · Play separately','galaMenu()')+btn('The Dirty Ballot · Play separately','ballotMenu()')+btn('House Rules · 12 bets','houseMenu()')+acts.map(([t],i)=>btn(t,'go('+starts[i]+','+(s.only===7?7:false)+')')).join('')+btn('Switchboard • All branches','route()'))}
+function chapters(){pop('Episode 01',btn('After Black Tie · Honeymoon Suite','suiteMenu()')+btn('After Claim Check · Black Tie','vowsMenu()')+btn('After the pilot · Claim Check','claimMenu()')+btn('Main story · Side B','pilotMenu()')+btn('Contempt · Play separately','courtMenu()')+btn('Dead Air · Play separately','radioMenu()')+btn('Last Orders · Play separately','casinoMenu()')+btn('Sirenix · Play separately','sirenMenu()')+btn('Best in Show · Play separately','galaMenu()')+btn('The Dirty Ballot · Play separately','ballotMenu()')+btn('House Rules · 12 bets','houseMenu()')+acts.map(([t],i)=>btn(t,'go('+starts[i]+','+(s.only===7?7:false)+')')).join('')+btn('Switchboard • All branches','route()'))}
 function historyBox(){
  const lines=[]
  for(let p=s.p;p>=0&&lines.length<50;p--){
   const r=get(p)
-  if(wrongBranch(r)||s.only===9&&r.vows==null||s.only===8&&r.claim==null||s.only===7&&offPilot(r)||s.only===6&&r.court==null||s.only===5&&r.air==null||s.only===4&&r.bell==null||s.only===3&&r.tide==null||s.only===2&&r.gala==null||s.only===true&&r.poll==null||r.post&&s.d[core+r.post[0]]==null)continue
+  if(wrongBranch(r)||s.only===10&&r.suite==null||s.only===9&&r.vows==null||s.only===8&&r.claim==null||s.only===7&&offPilot(r)||s.only===6&&r.court==null||s.only===5&&r.air==null||s.only===4&&r.bell==null||s.only===3&&r.tide==null||s.only===2&&r.gala==null||s.only===true&&r.poll==null||r.post&&s.d[core+r.post[0]]==null)continue
   lines.push(btn('<small>'+esc(r.w)+'</small><br>'+esc(r.t),'go('+p+',s.only)'))
  }
  pop('Recent dialogue',lines.join(''))
@@ -152,12 +154,12 @@ async function importProgress(file){
   }
   if(wrongBranch(rows[p],d)||rows[p].result&&d[rows[p].j]==null)throw Error()
   if(read(0)&&!confirm('Replace your autosave with this file? Manual saves will stay intact.'))return
-  s={p,d,only:only===9&&rows[p].vows!=null?9:only===8&&rows[p].claim!=null?8:only===7&&!offPilot(rows[p])?7:only===6&&rows[p].court!=null?6:only===5&&rows[p].air!=null?5:only===4&&rows[p].bell!=null?4:only===3&&rows[p].tide!=null?3:only===2&&rows[p].gala!=null?2:only===true&&rows[p].poll!=null};show()
+  s={p,d,only:only===10&&rows[p].suite!=null?10:only===9&&rows[p].vows!=null?9:only===8&&rows[p].claim!=null?8:only===7&&!offPilot(rows[p])?7:only===6&&rows[p].court!=null?6:only===5&&rows[p].air!=null?5:only===4&&rows[p].bell!=null?4:only===3&&rows[p].tide!=null?3:only===2&&rows[p].gala!=null?2:only===true&&rows[p].poll!=null};show()
  }catch{$('fileError').textContent='Choose a Blackwood save exported from this edition.'}
 }
 function slots(){pop('Local saves',($('game').hidden?'':btn('Download current progress','exportProgress()'))+'<label style="display:block;padding:14px 18px;cursor:pointer">Import save file<input type=file accept=".json" hidden onchange="importProgress(this.files[0]);this.value=null"></label><small id=fileError role=alert></small>'+[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
 function homePage(){stop();silence();music.pause();$('modal').close();$('home').hidden=false;$('game').hidden=true;last=-1
-$('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Full episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Main story · Side B','pilotMenu()')+btn('Black Tie · Lux & Velvette','vowsMenu()')+btn('Claim Check · After the pilot','claimMenu()')+btn('More musicals ♫','musicals()')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
+$('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Full episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Main story · Side B','pilotMenu()')+btn('Honeymoon Suite · New','suiteMenu()')+btn('Black Tie · Lux & Velvette','vowsMenu()')+btn('Claim Check · After the pilot','claimMenu()')+btn('More musicals ♫','musicals()')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
 function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 138 pilot decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
 document.onkeydown=e=>{if($('modal').open||$('game').hidden)return;if([' ','ArrowRight'].includes(e.key)){e.preventDefault();next()}if(e.key==='ArrowLeft')back();if(e.key==='Escape')chapters()}
 const music=new Audio(),speech=new Audio()
@@ -183,8 +185,8 @@ function sound(r){effects();
 }
 function settings(){if(!$('game').hidden)effects();document.body.classList.toggle('still',!level.fx);music.volume=level.music/100;try{localStorage.setItem('bw3level',JSON.stringify(level))}catch{}}
 function mix(){pop('Sound & motion',['music','speech'].map(k=>'<p>'+ (k==='music'?'Original score':'Recorded dialogue')+'<input type=range min=0 max=100 value="'+level[k]+'" oninput="level.'+k+'=+this.value;settings()"></p>').join('')+'<p><label><input type=checkbox '+(level.fx?'checked':'')+' onchange="level.fx=this.checked;settings()"> Animated effects</label></p>'+btn('Replay current line','show()')+btn('Browse illustrations','gallery()'))}
-const albums=['cast','pr01','pr02','pr03','pr04','one01','one02','one03','two01','two02','g12','three01','g3','g4','g5','g6','g7','g8','g9','g10','g11','g13','g14','g15','ballot','encore','tide','bell','air','court','sideb','claim','vows']
-const names=['The company','Seven seconds','The slide','The week','Keep my half','The right ones','First photo','Eleven seconds','Orientation','Mortality Services','South gate','Table for two','Study break','Friendship Festival','The things we keep','The scrapbook','Four uninvited guests','The following minute','The following day','Leave a message','Switchboard','Personal effects','Expressions','Blackwood after hours','The Dirty Ballot','Best in Show','Sirenix','Last Orders','Dead Air','Contempt','Side B','Claim Check','Black Tie']
+const albums=['cast','pr01','pr02','pr03','pr04','one01','one02','one03','two01','two02','g12','three01','g3','g4','g5','g6','g7','g8','g9','g10','g11','g13','g14','g15','ballot','encore','tide','bell','air','court','sideb','claim','vows','suite','mirror']
+const names=['The company','Seven seconds','The slide','The week','Keep my half','The right ones','First photo','Eleven seconds','Orientation','Mortality Services','South gate','Table for two','Study break','Friendship Festival','The things we keep','The scrapbook','Four uninvited guests','The following minute','The following day','Leave a message','Switchboard','Personal effects','Expressions','Blackwood after hours','The Dirty Ballot','Best in Show','Sirenix','Last Orders','Dead Air','Contempt','Side B','Claim Check','Black Tie','Honeymoon Suite','The mirror vault']
 function gallery(i=0){i=(i+albums.length)%albums.length;let name=albums[i],z=name.startsWith('g')?4:3
  pop('Illustrations　'+(i+1)+' / '+albums.length,'<div class="spread"><button onclick="gallery('+(i-1)+')">‹</button><strong>'+names[i]+'</strong><button onclick="gallery('+(i+1)+')">›</button></div><div class="tiles" style="--z:'+z+'">'+Array.from({length:z*z},(_,k)=>'<button aria-label="Illustration '+(k+1)+'" onclick="detail('+i+','+k+')" style="background-image:url(art/'+name+'.webp);background-position:'+100*(k%z)/(z-1)+'% '+100*Math.floor(k/z)/(z-1)+'%"></button>').join('')+'</div>'+btn('Close gallery','modal.close()'))}
 function detail(i,k){let a=albums[i],z=a.startsWith('g')?4:3,p=rows.findIndex(r=>!wrongBranch(r)&&frame(r)===a+':'+k)
@@ -209,7 +211,7 @@ function playFX(ms){
  fx.stroke()}
  fx.restore()
  }
- if(r.vows!=null && /LUX|VELVETTE|ARMOURY|GUESTS/.test(r.w)){
+ if((r.vows!=null||r.suite!=null) && /LUX|VELVETTE|ARMOURY|GUESTS/.test(r.w)){
  const gold=/LUX|GUESTS/.test(r.w)
  fx.save()
  fx.globalCompositeOperation='lighter'
@@ -222,6 +224,15 @@ function playFX(ms){
   if(gold)fx.arc(x+Math.sin(t+k)*17,y,2+k%5,0,Math.PI*2)
   else{fx.moveTo(x+v*100,y);fx.lineTo(x+v*100-6,y+20)}
   fx.stroke()
+ }
+ fx.restore()
+ }
+ if(r.suite!=null&&[5,7,10].includes(r.suite)){
+ fx.save();fx.globalCompositeOperation='lighter'
+ for(let j=0;j<12;j++){
+  let x=(j+.5)*w/12,y=h*(.19+.09*Math.sin(t+j))
+  fx.beginPath();fx.moveTo(x,0);fx.bezierCurveTo(x+28,y,x-42,y*1.6,x+20*Math.cos(t+j),y*2)
+  fx.strokeStyle=j%2?'#ff274c70':'#ffc45685';fx.stroke()
  }
  fx.restore()
  }

@@ -37,3 +37,7 @@ The pilot now leads to a Thursday continuation with eight more decisions, for 14
 ## Black Tie
 
 The next main-story chapter follows Claim Check at the Founders’ Ball. Continue from the previous chapter or choose Black Tie on the title screen. Four opening variants carry over the archive result. Ten decisions alternate between Lux and Velvette, bringing the game to 156 decisions. The last two decisions combine into four possible getaways. The script is in vows.js. Do Be a Darling and Some Assembly Required feature on-screen lyrics over original instrumental music.
+
+## Honeymoon Suite
+
+Continue from Black Tie or choose Honeymoon Suite on the title screen. The previous ending sets the arrival scene. Twelve alternating decisions as Lux and Velvette bring the game to 168 decisions. Two weapon choices determine the wedding party, and the last two choices determine the closing photograph. The new chapter includes eighteen illustrations, animated spell effects and the duet Breakfast Included with on-screen lyrics and original instrumental backing. See suite.js for the story.
