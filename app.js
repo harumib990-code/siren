@@ -56,8 +56,8 @@ const echoes=[
 [36,41,'Inside the bag, beside the croissant, Simon finds a single folded square of paper. He hands it to Maya.','The joke about the gown comes back to him. “She always got there before I did,” he tells Maya.']]
 for(let [a,b,x,y] of echoes)rows[points[b+core]].echo=[a+core,x,y]
 for(let e=0;e<5;e++)rows.push({i:10,e})
-function read(n){try{let q=JSON.parse(localStorage.getItem('bw3'+n));if(q&&Number.isInteger(q.p)&&!q.version)q.p=rows.indexOf(house.old[q.p]);else if(q?.version===7)q.p=rows.indexOf(tribunal.old[q.p]);else if(q?.version===6)q.p=rows.indexOf(studio.old[q.p]);else if(q?.version===5)q.p=rows.indexOf(casino.old[q.p]);else if(q?.version===4)q.p=rows.indexOf(siren.old[q.p]);else if(q?.version===3)q.p=rows.indexOf(gala.old[q.p]);else if(q?.version===2)q.p=rows.indexOf(election.old[q.p]);return q}catch{return null}}
-function save(n){try{localStorage.setItem('bw3'+n,JSON.stringify({...s,version:8}))}catch{$('who').textContent='Storage unavailable'}}
+function read(n){try{let q=JSON.parse(localStorage.getItem('bw3'+n));if(q&&Number.isInteger(q.p)&&!q.version)q.p=rows.indexOf(house.old[q.p]);else if(q?.version===8)q.p=rows.indexOf(mainArc.old[q.p]);else if(q?.version===7)q.p=rows.indexOf(tribunal.old[q.p]);else if(q?.version===6)q.p=rows.indexOf(studio.old[q.p]);else if(q?.version===5)q.p=rows.indexOf(casino.old[q.p]);else if(q?.version===4)q.p=rows.indexOf(siren.old[q.p]);else if(q?.version===3)q.p=rows.indexOf(gala.old[q.p]);else if(q?.version===2)q.p=rows.indexOf(election.old[q.p]);return q}catch{return null}}
+function save(n){try{localStorage.setItem('bw3'+n,JSON.stringify({...s,version:9}))}catch{$('who').textContent='Storage unavailable'}}
 const postscripts=[
  [4,'THE CALENDAR','The tiny drawing on the calendar has survived six moves. It goes into the file under proof of attendance.','On April first the little hole in the page opens like an eye. The calendar sees her this time.', 'one01:3'],
  [5,'LOST PROPERTY','The custodian finds the description. Cheap is crossed out so many times the paper has gone soft. He wraps the bead in it anyway.','There are two copies of the ticket. Kelly takes one. In a coat across town, the other starts to hum.', 'g13:9'],
@@ -76,7 +76,8 @@ const siren=installEncore(true)
 const casino=installBell()
 const studio=installBell('air')
 const tribunal=installBell('court')
-function get(p){let r=rows[p];if(r.verdict)return {...r,t:verdict()};if(r.offAir)return {...r,t:airEnding()};if(r.lastCall)return {...r,t:lastCall()};if(r.ripple!=null||r.dry)return {...r,t:tideText(r)};if(r.bit!=null||r.curtain)return {...r,t:curtainCall(r)};if(r.recall!=null||r.winner||r.end!=null)return {...r,t:ballotText(r)};if(r.ledger!=null)return {...r,t:settlement(r.ledger)};if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
+const mainArc=installMainArc()
+function get(p){let r=rows[p];if(r.reveal)return {...r,t:sideEnding()};if(r.verdict)return {...r,t:verdict()};if(r.offAir)return {...r,t:airEnding()};if(r.lastCall)return {...r,t:lastCall()};if(r.ripple!=null||r.dry)return {...r,t:tideText(r)};if(r.bit!=null||r.curtain)return {...r,t:curtainCall(r)};if(r.recall!=null||r.winner||r.end!=null)return {...r,t:ballotText(r)};if(r.ledger!=null)return {...r,t:settlement(r.ledger)};if(r.post){let [n,w,x,y,frame]=r.post;return {...r,w,t:s.d[core+n]===0?x:s.d[core+n]===1?y:'No entry was made in this file.',frame}}if(r.e!=null){let [w,t,img]=ending()[r.e];return {...r,w,t,img}}
 if(r.echo&&s.d[r.echo[0]]!=null)return {...r,t:r.echo[1+s.d[r.echo[0]]]+' '+r.t};if(r.result)return {...r,t:files[r.j].at(s.d[r.j]?-1:-3)}
 return r}
 function bg(n){
@@ -94,6 +95,7 @@ function show(){
  let r=get(s.p);bg(frame(r));sound(r)
  $('chapter').textContent=acts[r.i][0].split(' /')[0]+(r.j!=null&&r.j<core?'  •  SWITCHBOARD':'')
  $('who').textContent=r.w==='◆'?'◆  '+acts[r.i][0].split('/ ')[1]:r.w||'✦'
+ if(r.duet!=null)$('chapter').textContent='SIDE B  •  '+duet[r.duet][2]
  if(r.court!=null)$('chapter').textContent='SIRENIX '+jury().join(' · ' )+' UNI'
  if(r.air!=null)$('chapter').textContent='DEAD AIR  •  '+(r.air+1)+' / 8'
  if(r.bell!=null)$('chapter').textContent='LAST ORDERS  •  '+(r.bell+1)+' / 8'
@@ -114,21 +116,21 @@ function next(){if(get(s.p).choice)return;if(s.only===6&&get(s.p).verdict)return
 function go(p,only=false){stop();s.only=only;s.p=p;points.forEach((a,j)=>{if(a>=p)delete s.d[j]});show()}
 function back(){go(jumpStory(-1),s.only)}
 function pop(t,h){stop();silence();$('modal').innerHTML='<button style="float:right;width:auto" onclick="$(\'modal\').close()">✕</button><h3>'+t+'</h3>'+h;$('modal').showModal();$('modal').scrollTop=0}
-function route(){pop('Decision archive','<p>Replaying a decision resets later choices.</p>'+[...branches.keys()].sort((a,b)=>branches[a]-branches[b]).map(j=>{let f=files[j];return btn((s.d[j]==null?'◇ ':'◆ ')+f[0]+(s.d[j]!=null?'<br><small>'+f.at(s.d[j]?-2:-4)+'</small>':''),'go('+branches[j]+')')}).join(''))}
+function route(){pop('Decision archive','<p>Replaying a decision resets later choices.</p>'+[...branches.keys()].sort((a,b)=>branches[a]-branches[b]).map(j=>{let f=files[j];return btn((s.d[j]==null?'◇ ':'◆ ')+f[0]+(s.d[j]!=null?'<br><small>'+f.at(s.d[j]?-2:-4)+'</small>':''),'go('+branches[j]+','+(s.only===7&&!offPilot(rows[branches[j]])?7:false)+')')}).join(''))}
 function musicals(){pop('Musicals',btn('Contempt','courtMenu()')+btn('Dead Air','radioMenu()')+btn('Last Orders','casinoMenu()')+btn('Sirenix','sirenMenu()')+btn('Best in Show','galaMenu()')+btn('The Dirty Ballot','ballotMenu()'))}
-function chapters(){pop('Episode 01',btn('Contempt · Play separately','courtMenu()')+btn('Dead Air · Play separately','radioMenu()')+btn('Last Orders · Play separately','casinoMenu()')+btn('Sirenix · Play separately','sirenMenu()')+btn('Best in Show · Play separately','galaMenu()')+btn('The Dirty Ballot · Play separately','ballotMenu()')+btn('House Rules · 12 bets','houseMenu()')+acts.map(([t],i)=>btn(t,'go('+starts[i]+')')).join('')+btn('Switchboard • All branches','route()'))}
+function chapters(){pop('Episode 01',btn('Main story · Side B','pilotMenu()')+btn('Contempt · Play separately','courtMenu()')+btn('Dead Air · Play separately','radioMenu()')+btn('Last Orders · Play separately','casinoMenu()')+btn('Sirenix · Play separately','sirenMenu()')+btn('Best in Show · Play separately','galaMenu()')+btn('The Dirty Ballot · Play separately','ballotMenu()')+btn('House Rules · 12 bets','houseMenu()')+acts.map(([t],i)=>btn(t,'go('+starts[i]+','+(s.only===7?7:false)+')')).join('')+btn('Switchboard • All branches','route()'))}
 function historyBox(){
  const lines=[]
  for(let p=s.p;p>=0&&lines.length<50;p--){
   const r=get(p)
-  if(wrongBranch(r)||s.only===6&&r.court==null||s.only===5&&r.air==null||s.only===4&&r.bell==null||s.only===3&&r.tide==null||s.only===2&&r.gala==null||s.only===true&&r.poll==null||r.post&&s.d[core+r.post[0]]==null)continue
+  if(wrongBranch(r)||s.only===7&&offPilot(r)||s.only===6&&r.court==null||s.only===5&&r.air==null||s.only===4&&r.bell==null||s.only===3&&r.tide==null||s.only===2&&r.gala==null||s.only===true&&r.poll==null||r.post&&s.d[core+r.post[0]]==null)continue
   lines.push(btn('<small>'+esc(r.w)+'</small><br>'+esc(r.t),'go('+p+',s.only)'))
  }
  pop('Recent dialogue',lines.join(''))
 }
 function loadSlot(n){s=read(n);show()}
 function exportProgress(){
- const blob=new Blob([JSON.stringify({edition:'switchboard-8',only:s.only,p:s.p,d:s.d})],{type:'application/json'})
+ const blob=new Blob([JSON.stringify({edition:'switchboard-9',only:s.only,p:s.p,d:s.d})],{type:'application/json'})
  const link=document.createElement('a')
  link.href=URL.createObjectURL(blob)
  link.download='Blackwood-'+s.p+'.json'
@@ -140,19 +142,19 @@ async function importProgress(file){
  try{
   if(file.size>32000)throw Error()
   let {edition,p,d,only}=JSON.parse(await file.text())
-  if(edition==='switchboard-1')p=rows.indexOf(house.old[p]);if(edition==='switchboard-2')p=rows.indexOf(election.old[p]);if(edition==='switchboard-3')p=rows.indexOf(gala.old[p]);if(edition==='switchboard-4')p=rows.indexOf(siren.old[p]);if(edition==='switchboard-5')p=rows.indexOf(casino.old[p]);if(edition==='switchboard-6')p=rows.indexOf(studio.old[p]);if(edition==='switchboard-7')p=rows.indexOf(tribunal.old[p]);if(!['switchboard-1','switchboard-2','switchboard-3','switchboard-4','switchboard-5','switchboard-6','switchboard-7','switchboard-8'].includes(edition)||!Number.isInteger(p)||!rows[p]||!d||Array.isArray(d)||typeof d!=='object')throw Error()
+  if(edition==='switchboard-1')p=rows.indexOf(house.old[p]);if(edition==='switchboard-2')p=rows.indexOf(election.old[p]);if(edition==='switchboard-3')p=rows.indexOf(gala.old[p]);if(edition==='switchboard-4')p=rows.indexOf(siren.old[p]);if(edition==='switchboard-5')p=rows.indexOf(casino.old[p]);if(edition==='switchboard-6')p=rows.indexOf(studio.old[p]);if(edition==='switchboard-7')p=rows.indexOf(tribunal.old[p]);if(edition==='switchboard-8')p=rows.indexOf(mainArc.old[p]);if(!['switchboard-1','switchboard-2','switchboard-3','switchboard-4','switchboard-5','switchboard-6','switchboard-7','switchboard-8','switchboard-9'].includes(edition)||!Number.isInteger(p)||!rows[p]||!d||Array.isArray(d)||typeof d!=='object')throw Error()
   for(const [k,v] of Object.entries(d)){
    if(!/^(0|[1-9][0-9]{0,2})$/.test(k)||+k>=files.length||points[k]>=p||![0,1].includes(v))throw Error()
   }
   if(wrongBranch(rows[p],d)||rows[p].result&&d[rows[p].j]==null)throw Error()
   if(read(0)&&!confirm('Replace your autosave with this file? Manual saves will stay intact.'))return
-  s={p,d,only:only===6&&rows[p].court!=null?6:only===5&&rows[p].air!=null?5:only===4&&rows[p].bell!=null?4:only===3&&rows[p].tide!=null?3:only===2&&rows[p].gala!=null?2:only===true&&rows[p].poll!=null};show()
+  s={p,d,only:only===7&&!offPilot(rows[p])?7:only===6&&rows[p].court!=null?6:only===5&&rows[p].air!=null?5:only===4&&rows[p].bell!=null?4:only===3&&rows[p].tide!=null?3:only===2&&rows[p].gala!=null?2:only===true&&rows[p].poll!=null};show()
  }catch{$('fileError').textContent='Choose a Blackwood save exported from this edition.'}
 }
 function slots(){pop('Local saves',($('game').hidden?'':btn('Download current progress','exportProgress()'))+'<label style="display:block;padding:14px 18px;cursor:pointer">Import save file<input type=file accept=".json" hidden onchange="importProgress(this.files[0]);this.value=null"></label><small id=fileError role=alert></small>'+[1,2,3,4].map(n=>{let q=read(n);return '<p>Slot 0'+n+'</p>'+(q?btn('Load · '+acts[get(q.p).i][0]+' · '+q.p,'loadSlot('+n+')'):'')+($('game').hidden?'':btn(q?'Overwrite':'Save here','save('+n+');slots()'))}).join(''))}
 function homePage(){stop();silence();music.pause();$('modal').close();$('home').hidden=false;$('game').hidden=true;last=-1
-$('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Begin episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Contempt ♫','courtMenu()')+btn('Dead Air ♫','radioMenu()')+btn('More musicals ♫','musicals()')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
-function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 128 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
+$('menu').innerHTML=(read(0)?btn('Continue <b>→</b>','loadSlot(0)','primary'):'')+btn('Full episode <b>✦</b>','warn()',read(0)?'':'primary')+btn('Main story · Side B','pilotMenu()')+btn('More musicals ♫','musicals()')+btn('Chapter select','chapters()')+btn('Art gallery','gallery()')+btn('Load save','slots()')}
+function warn(){pop('Before you play','<p>Adult language, graphic violence, coercion, self-harm, suicide and bereavement.</p><p>Tap the story or press Space to advance. 138 decisions shape individual scenes and the Switchboard epilogue. Includes music and selected voiced lines. Progress saves on this device.</p>'+btn('Start · Replace autosave','go(0)','primary'))}
 document.onkeydown=e=>{if($('modal').open||$('game').hidden)return;if([' ','ArrowRight'].includes(e.key)){e.preventDefault();next()}if(e.key==='ArrowLeft')back();if(e.key==='Escape')chapters()}
 const music=new Audio(),speech=new Audio()
 music.loop=true
@@ -161,7 +163,7 @@ function silence(){speech.pause();clearTimeout(cut);speech.onplaying=null;music.
 function sound(r){effects();
  silence();voiceTime=0
  let song=r.song|| (r.j!=null&&r.j<core?'office':r.e!=null?'home':r.i===0&&r.img===6?'office':score[r.i])
- if(r.i===10&&+r.key?.split('.')[1]>=420){music.pause()}
+ if(r.reveal||r.i===10&&+r.key?.split('.')[1]>=420){music.pause()}
  else{
  if(song!==tune){music.src='music/'+song+'.mp3';tune=song}
  if(music.paused&&level.music)music.play().catch(()=>{})
@@ -177,8 +179,8 @@ function sound(r){effects();
 }
 function settings(){if(!$('game').hidden)effects();document.body.classList.toggle('still',!level.fx);music.volume=level.music/100;try{localStorage.setItem('bw3level',JSON.stringify(level))}catch{}}
 function mix(){pop('Sound & motion',['music','speech'].map(k=>'<p>'+ (k==='music'?'Original score':'Recorded dialogue')+'<input type=range min=0 max=100 value="'+level[k]+'" oninput="level.'+k+'=+this.value;settings()"></p>').join('')+'<p><label><input type=checkbox '+(level.fx?'checked':'')+' onchange="level.fx=this.checked;settings()"> Animated effects</label></p>'+btn('Replay current line','show()')+btn('Browse illustrations','gallery()'))}
-const albums=['cast','pr01','pr02','pr03','pr04','one01','one02','one03','two01','two02','g12','three01','g3','g4','g5','g6','g7','g8','g9','g10','g11','g13','g14','g15','ballot','encore','tide','bell','air','court']
-const names=['The company','Seven seconds','The slide','The week','Keep my half','The right ones','First photo','Eleven seconds','Orientation','Mortality Services','South gate','Table for two','Study break','Friendship Festival','The things we keep','The scrapbook','Four uninvited guests','The following minute','The following day','Leave a message','Switchboard','Personal effects','Expressions','Blackwood after hours','The Dirty Ballot','Best in Show','Sirenix','Last Orders','Dead Air','Contempt']
+const albums=['cast','pr01','pr02','pr03','pr04','one01','one02','one03','two01','two02','g12','three01','g3','g4','g5','g6','g7','g8','g9','g10','g11','g13','g14','g15','ballot','encore','tide','bell','air','court','sideb']
+const names=['The company','Seven seconds','The slide','The week','Keep my half','The right ones','First photo','Eleven seconds','Orientation','Mortality Services','South gate','Table for two','Study break','Friendship Festival','The things we keep','The scrapbook','Four uninvited guests','The following minute','The following day','Leave a message','Switchboard','Personal effects','Expressions','Blackwood after hours','The Dirty Ballot','Best in Show','Sirenix','Last Orders','Dead Air','Contempt','Side B']
 function gallery(i=0){i=(i+albums.length)%albums.length;let name=albums[i],z=name.startsWith('g')?4:3
  pop('Illustrations　'+(i+1)+' / '+albums.length,'<div class="spread"><button onclick="gallery('+(i-1)+')">‹</button><strong>'+names[i]+'</strong><button onclick="gallery('+(i+1)+')">›</button></div><div class="tiles" style="--z:'+z+'">'+Array.from({length:z*z},(_,k)=>'<button aria-label="Illustration '+(k+1)+'" onclick="detail('+i+','+k+')" style="background-image:url(art/'+name+'.webp);background-position:'+100*(k%z)/(z-1)+'% '+100*Math.floor(k/z)/(z-1)+'%"></button>').join('')+'</div>'+btn('Close gallery','modal.close()'))}
 function detail(i,k){let a=albums[i],z=a.startsWith('g')?4:3,p=rows.findIndex(r=>!wrongBranch(r)&&frame(r)===a+':'+k)
